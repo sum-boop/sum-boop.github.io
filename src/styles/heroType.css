@@ -1,3 +1,7 @@
+/* Newsreader italic 600/700 so the serif accent words can match the weight of the sans headings
+   (index.html only requests italic 400/500). Vite hoists this @import to the top of the bundle. */
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,600;1,6..72,700&display=swap');
+
 /* Hero typography: stronger hierarchy between the headline, its serif-italic accent and the role line. */
 
 html #hero .hero-title-5lab-exact {
@@ -20,9 +24,25 @@ html #hero .hero-line + .hero-line {
 
 html #hero .hero-title-5lab-exact .hero-italic-accent {
   font-size: 1.05em;
-  font-weight: 400;
+  /* Headline is sans 600; Newsreader's display cut runs lighter at the same number, so one step up
+     makes "Anand" / "every hub." read as the same weight as "Sumit" / "Eyes on". */
+  font-weight: 700;
   letter-spacing: -0.025em;
   padding-right: 0.04em;
+}
+
+/* Site-wide: serif-italic accent words carry the same visual weight as the sans heading around them
+   (section titles, About band, Contact title, Skills line). Those headings are sans 500, so the accent
+   is 600; #root in the selector beats the old 400 rules in global/motion/servicesDark. */
+html #root :is(em.hero-italic-accent, em.hero-title-accent),
+html #root .section-heading h2 mark.editorial-highlight,
+html #root em[style*='--font-serif'] {
+  font-weight: 600;
+}
+
+/* Contact title on the obsidian band is sans 400, so its accent steps to 500 */
+html #root .contact-section--obsidian .section-heading h2 :is(em.hero-title-accent, mark.editorial-highlight) {
+  font-weight: 500;
 }
 
 /* Role + location line */
