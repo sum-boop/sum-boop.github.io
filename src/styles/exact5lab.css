@@ -1,11 +1,11 @@
-/* 5lab-exact pass: always-visible nav, centered hero headline behind fixed shrinking orb, Contact orb centerpiece */
+/* 5lab-exact pass: always-visible nav, centered hero headline in front of the fixed shrinking orb, Contact orb centerpiece */
 
 /* --- Top menu: always visible on every section --- */
 html header.site-header.site-header--hidden {
   transform: none;
 }
 
-/* --- Hero: headline centered behind orb, fixed shrinking orb with concentric orbital rings --- */
+/* --- Hero: headline centered in front of the orb, fixed shrinking orb with concentric orbital rings --- */
 html #hero.hero-section-5lab {
   position: relative;
   min-height: 100svh;
@@ -71,9 +71,11 @@ html #hero .hero-orb-slot--canvas {
   z-index: 1;
 }
 
+/* The orb layer is z-index 2 (it stays above the next sections during the scroll handoff), so the
+   headline + role line must sit above it or the orb paints over the text. */
 html #hero .hero-content-shell-5lab {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   justify-content: center;
   min-height: auto;
 }
