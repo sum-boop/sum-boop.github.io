@@ -8,7 +8,10 @@ html #hero .hero-title-5lab-exact {
   text-wrap: balance;
   font-kerning: normal;
   -webkit-font-smoothing: antialiased;
-  text-shadow: 0 6px 36px rgba(23, 3, 8, 0.5);
+  /* Tight + wide shadow keeps white letters crisp when they cross the bright orb */
+  text-shadow:
+    0 2px 6px rgba(10, 1, 4, 0.45),
+    0 6px 36px rgba(23, 3, 8, 0.55);
 }
 
 html #hero .hero-line + .hero-line {
