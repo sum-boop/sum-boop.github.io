@@ -1,0 +1,138 @@
+/* Page fixes: visibility, alignment and overlap problems that showed up once the lazy sections mount.
+   Imported from utils/pagePalette.ts. Selectors start with `html #root` so they win over the older
+   global/layout/visibility rules regardless of the order the stylesheets end up in. */
+
+/* ------------------------------------------------------------------------------------------------
+   1. Active controls. --color-indigo is WHITE in the dark tone, so "white text on indigo" became
+   white-on-white (Live Matrix tab, 3D toolbar pills). Use the brand red there.
+   ------------------------------------------------------------------------------------------------ */
+html #root :is(.vms-tab--active, .stage3d-pill--active) {
+  color: #ffffff;
+  border-color: #d6213f;
+  background-color: #d6213f;
+}
+
+html #root .corridor-chip--selected {
+  color: #ffffff;
+  border-color: #22226a;
+  background-color: #22226a;
+}
+
+html #root [data-tone='dark'] :is(.icon-button, .workstation-util-btn):hover {
+  color: #ffffff;
+  border-color: #d6213f;
+  background-color: #d6213f;
+}
+
+/* Archived / muted status dot: visible on both light and dark sections */
+html #root .status-pulse--muted {
+  background-color: #8a8fa8;
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------------------------------------
+   2. Capabilities (#skills): black band, chrome spheres, readable pills.
+   ------------------------------------------------------------------------------------------------ */
+html #root #skills .skills-sphere-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(300px, 42vh, 460px);
+  margin: 0 auto clamp(1.5rem, 4vw, 3rem);
+}
+
+html #root #skills .skills-sphere-canvas-wrap canvas {
+  display: block;
+}
+
+/* No WebGL: soft glow instead of an empty gap */
+html #root #skills .skills-sphere-canvas-wrap:empty {
+  background: radial-gradient(ellipse 45% 55% at 50% 50%, rgba(255, 255, 255, 0.12), transparent 70%);
+}
+
+/* The inline styles make "View deployments" black: invisible on the black band. */
+html #root #skills .skills-pill-btns .button--primary {
+  color: #000000 !important;
+  border-color: #ffffff !important;
+  background: #ffffff !important;
+}
+
+html #root #skills .skills-pill-btns .button--primary:hover {
+  color: #ffffff !important;
+  border-color: #d6213f !important;
+  background: #d6213f !important;
+}
+
+html #root #skills .skills-pill-btns .button--quiet {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+/* ------------------------------------------------------------------------------------------------
+   3. About: one straight column. The per-line sideways offsets (inline translateX) made the dotted
+   rules and the text zig-zag. The highlight boxes now also cover the descenders (the "y" in "eyes"
+   was cream-on-cream outside the box and read as "eves").
+   ------------------------------------------------------------------------------------------------ */
+html #root .about-band-line {
+  transform: none !important;
+}
+
+html #root .about-statement-5lab {
+  line-height: 1.46;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+  padding-block: 0.5em;
+}
+
+html #root .about-hl {
+  padding: 0.02em 0.2em 0.16em;
+}
+
+html #root .identity-details .mono-label {
+  color: #ffb3c5;
+}
+
+/* ------------------------------------------------------------------------------------------------
+   4. Deployments under the radar: equal cards, same border, no lift on the selected one.
+   ------------------------------------------------------------------------------------------------ */
+html #root .site-list-5lab {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+html #root .site-row-5lab {
+  height: 100%;
+  border-top: 2px solid var(--hairline);
+}
+
+html #root .site-row-5lab:hover,
+html #root .site-row-5lab--active {
+  border-top-color: #f83858;
+}
+
+html #root .site-row-5lab--active:not(:hover) {
+  transform: none;
+}
+
+/* Client / period readout: two readable columns instead of three squeezed ones */
+html #root .footprint-readouts {
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------------------------------------
+   5. The rotating "SUMIT ANAND" badge is fixed to the bottom-left and printed over body text on every
+   section. Keep it on the hero, then fade it out while scrolling (browsers without scroll-driven
+   animations simply keep the old behaviour).
+   ------------------------------------------------------------------------------------------------ */
+@keyframes page-fix-badge-away {
+  to {
+    opacity: 0;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  html .circular-badge {
+    animation: page-fix-badge-away linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 55vh;
+  }
+}
