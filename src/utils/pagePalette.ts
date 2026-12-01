@@ -1,12 +1,15 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import '@/styles/servicesDark.css';
+import '@/styles/pageFixes.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
+type NavTone = 'hero' | 'light' | 'dark';
+
 const SECTION_TONES: readonly {
   id: string;
-  tone: 'hero' | 'light' | 'dark';
+  tone: NavTone;
   paletteTone: 'light' | 'dark';
 }[] = [
   { id: 'hero', tone: 'hero', paletteTone: 'dark' },
@@ -39,12 +42,18 @@ const SECTION_FINAL_PALETTES: readonly { id: string; palette: PalettePair }[] = 
   { id: 'contact', palette: { top: '#000000', bottom: '#000000' } },
 ];
 
-function initNavbarTone(
-  tracked: readonly { el: HTMLElement; tone: 'hero' | 'light' | 'dark' }[],
-): () => void {
+interface TrackedSection {
+  el: HTMLElement;
+  tone: NavTone;
+}
+
+function initNavbarTone(tracked: readonly TrackedSection[]): {
+  cleanup: () => void;
+  sync: () => void;
+} {
   const header = document.getElementById('site-navigation');
-  if (!header || tracked.length === 0) {
-    return () => {};
+  if (!header) {
+    return { cleanup: () => {}, sync: () => {} };
   }
 
   let currentTone: string | null = null;
@@ -52,8 +61,9 @@ function initNavbarTone(
 
   const syncTone = () => {
     rafId = 0;
+    if (tracked.length === 0) return;
     const probeY = 36;
-    let nextTone: 'hero' | 'light' | 'dark' = tracked[0]!.tone;
+    let nextTone: NavTone = tracked[0]?.tone ?? 'hero';
 
     for (const item of tracked) {
       const rect = item.el.getBoundingClientRect();
@@ -83,14 +93,95 @@ function initNavbarTone(
   window.addEventListener('resize', scheduleSync, { passive: true });
   ScrollTrigger.addEventListener('refresh', syncTone);
 
-  return () => {
-    if (rafId) {
-      window.cancelAnimationFrame(rafId);
+  return {
+    sync: syncTone,
+    cleanup: () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('scroll', syncTone);
+      window.removeEventListener('resize', scheduleSync);
+      ScrollTrigger.removeEventListener('refresh', syncTone);
+      header.removeAttribute('data-nav-tone');
+    },
+  };
+}
+
+/*
+ * Everything after the About section is code-split (React.lazy), so those <section>s are NOT in the
+ * DOM yet when initPagePalette() first runs. Without data-tone they fall back to the root (dark-theme)
+ * tokens: white headings on the cream page, white-on-white active tabs, invisible muted dots.
+ * This tracker tags every section as soon as it mounts and keeps the nav-tone list in document order.
+ */
+function createSectionToneTracker(
+  onSectionFound: (id: string, el: HTMLElement) => void,
+  onAssigned: () => void,
+): {
+  tracked: TrackedSection[];
+  stop: () => void;
+} {
+  const tracked: TrackedSection[] = [];
+  const tagged = new Set<HTMLElement>();
+  const announced = new Set<string>();
+  let observer: MutationObserver | null = null;
+  let rafId = 0;
+
+  const assign = () => {
+    rafId = 0;
+    let found = 0;
+    tracked.length = 0;
+
+    for (const entry of SECTION_TONES) {
+      const el = document.getElementById(entry.id);
+      if (!el) continue;
+      found += 1;
+      if (el.getAttribute('data-tone') !== entry.paletteTone) {
+        el.setAttribute('data-tone', entry.paletteTone);
+      }
+      tagged.add(el);
+      tracked.push({ el, tone: entry.tone });
+      if (!announced.has(entry.id)) {
+        announced.add(entry.id);
+        onSectionFound(entry.id, el);
+      }
     }
-    window.removeEventListener('scroll', syncTone);
-    window.removeEventListener('resize', scheduleSync);
-    ScrollTrigger.removeEventListener('refresh', syncTone);
-    header.removeAttribute('data-nav-tone');
+
+    onAssigned();
+
+    if (found === SECTION_TONES.length) {
+      observer?.disconnect();
+      observer = null;
+    }
+  };
+
+  const schedule = () => {
+    if (!rafId) {
+      rafId = window.requestAnimationFrame(assign);
+    }
+  };
+
+  assign();
+
+  if (announced.size < SECTION_TONES.length && typeof MutationObserver !== 'undefined') {
+    const root = document.getElementById('main-content') ?? document.body;
+    observer = new MutationObserver(schedule);
+    observer.observe(root, { childList: true, subtree: true });
+  }
+
+  return {
+    tracked,
+    stop: () => {
+      observer?.disconnect();
+      observer = null;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      for (const el of tagged) {
+        el.removeAttribute('data-tone');
+      }
+      tagged.clear();
+    },
   };
 }
 
@@ -99,75 +190,61 @@ export function initPagePalette(): () => void {
     return () => {};
   }
 
-  const assignedToneElements: HTMLElement[] = [];
-  const trackedNavSections: { el: HTMLElement; tone: 'hero' | 'light' | 'dark' }[] = [];
-
-  for (const entry of SECTION_TONES) {
-    const el = document.getElementById(entry.id);
-    if (el) {
-      el.setAttribute('data-tone', entry.paletteTone);
-      assignedToneElements.push(el);
-      trackedNavSections.push({ el, tone: entry.tone });
-    }
-  }
-
-  const cleanupNavTone = initNavbarTone(trackedNavSections);
-
-  const pageBg = document.getElementById('page-bg');
-  if (!pageBg) {
-    return () => {
-      cleanupNavTone();
-      for (const el of assignedToneElements) {
-        el.removeAttribute('data-tone');
-      }
-    };
-  }
-
-  const applyPalette = (top: string, bottom: string) => {
-    pageBg.style.setProperty('--bg-top', top);
-    pageBg.style.setProperty('--bg-bottom', bottom);
-  };
-
-  applyPalette('#711127', '#170308');
-
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reducedTriggers: ScrollTrigger[] = [];
 
-  if (prefersReduced) {
-    for (const entry of SECTION_FINAL_PALETTES) {
-      const sectionEl = document.getElementById(entry.id);
-      if (!sectionEl) continue;
+  const pageBg = document.getElementById('page-bg');
 
-      const trigger = ScrollTrigger.create({
+  const applyPalette = (top: string, bottom: string) => {
+    pageBg?.style.setProperty('--bg-top', top);
+    pageBg?.style.setProperty('--bg-bottom', bottom);
+  };
+
+  // Reduced motion: no scrubbed colour animation, just switch the page colour when a section is reached.
+  const registerReducedTrigger = (id: string, sectionEl: HTMLElement) => {
+    if (!prefersReduced || !pageBg) return;
+    const entry = SECTION_FINAL_PALETTES.find((item) => item.id === id);
+    if (!entry) return;
+
+    reducedTriggers.push(
+      ScrollTrigger.create({
         trigger: sectionEl,
         start: 'top 60%',
         end: 'bottom 40%',
         onEnter: () => applyPalette(entry.palette.top, entry.palette.bottom),
         onEnterBack: () => applyPalette(entry.palette.top, entry.palette.bottom),
-      });
-      reducedTriggers.push(trigger);
-    }
+      }),
+    );
 
     const viewportFocusY = window.innerHeight * 0.45;
-    for (const entry of SECTION_FINAL_PALETTES) {
-      const sectionEl = document.getElementById(entry.id);
-      if (!sectionEl) continue;
-      const rect = sectionEl.getBoundingClientRect();
-      if (rect.top <= viewportFocusY && rect.bottom >= viewportFocusY) {
-        applyPalette(entry.palette.top, entry.palette.bottom);
-        break;
-      }
+    const rect = sectionEl.getBoundingClientRect();
+    if (rect.top <= viewportFocusY && rect.bottom >= viewportFocusY) {
+      applyPalette(entry.palette.top, entry.palette.bottom);
     }
+  };
 
-    return () => {
-      cleanupNavTone();
-      for (const st of reducedTriggers) {
-        st.kill();
-      }
-      for (const el of assignedToneElements) {
-        el.removeAttribute('data-tone');
-      }
-    };
+  let syncNav: () => void = () => {};
+  const toneTracker = createSectionToneTracker(registerReducedTrigger, () => syncNav());
+  const navTone = initNavbarTone(toneTracker.tracked);
+  syncNav = navTone.sync;
+
+  const cleanupAll = (revert?: () => void) => () => {
+    toneTracker.stop();
+    navTone.cleanup();
+    for (const st of reducedTriggers) {
+      st.kill();
+    }
+    revert?.();
+  };
+
+  if (!pageBg) {
+    return cleanupAll();
+  }
+
+  applyPalette('#711127', '#170308');
+
+  if (prefersReduced) {
+    return cleanupAll();
   }
 
   const ctx = gsap.context(() => {
@@ -218,11 +295,5 @@ export function initPagePalette(): () => void {
     }
   });
 
-  return () => {
-    cleanupNavTone();
-    ctx.revert();
-    for (const el of assignedToneElements) {
-      el.removeAttribute('data-tone');
-    }
-  };
+  return cleanupAll(() => ctx.revert());
 }
