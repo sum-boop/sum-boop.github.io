@@ -77,5 +77,4 @@ export const PortfolioSections = memo(function PortfolioSections({
       </main>
     </PageTransition>
   );
-}
-);
+});
