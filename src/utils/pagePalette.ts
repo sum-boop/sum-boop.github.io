@@ -89,7 +89,7 @@ function initNavbarTone(tracked: readonly TrackedSection[]): {
   };
 
   syncTone();
-  window.addEventListener('scroll', syncTone, { passive: true });
+  window.addEventListener('scroll', scheduleSync, { passive: true });
   window.addEventListener('resize', scheduleSync, { passive: true });
   ScrollTrigger.addEventListener('refresh', syncTone);
 
@@ -99,7 +99,7 @@ function initNavbarTone(tracked: readonly TrackedSection[]): {
       if (rafId) {
         window.cancelAnimationFrame(rafId);
       }
-      window.removeEventListener('scroll', syncTone);
+      window.removeEventListener('scroll', scheduleSync);
       window.removeEventListener('resize', scheduleSync);
       ScrollTrigger.removeEventListener('refresh', syncTone);
       header.removeAttribute('data-nav-tone');
