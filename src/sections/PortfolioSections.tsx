@@ -28,6 +28,12 @@ const Contact = lazy(() =>
   import('@/components/Contact').then((m) => ({ default: m.Contact })),
 );
 
+// Each lazy section commits as soon as its own chunk arrives instead of all seven at once, which keeps
+// the main thread free while the page loads. The placeholder is short so the page does not jump as they resolve.
+function SectionFallback() {
+  return <div aria-hidden="true" style={{ minHeight: '20vh' }} />;
+}
+
 interface PortfolioSectionsProps {
   theme: ThemeMode;
   onOpenDeployment: (deployment: DeploymentBriefing) => void;
@@ -47,16 +53,29 @@ export const PortfolioSections = memo(function PortfolioSections({
         <Hero onOpenPalette={onOpenPalette} onToggleTheme={onToggleTheme} theme={theme} />
         <OrbScene />
         <About />
-        <Suspense fallback={<div className="min-h-[50vh] bg-transparent" aria-hidden="true" />}>
+        <Suspense fallback={<SectionFallback />}>
           <WorkstationBand onOpenPalette={onOpenPalette} theme={theme} />
+        </Suspense>
+        <Suspense fallback={<SectionFallback />}>
           <Skills />
+        </Suspense>
+        <Suspense fallback={<SectionFallback />}>
           <Footprint theme={theme} />
+        </Suspense>
+        <Suspense fallback={<SectionFallback />}>
           <Deployments onOpen={onOpenDeployment} />
+        </Suspense>
+        <Suspense fallback={<SectionFallback />}>
           <Experience />
+        </Suspense>
+        <Suspense fallback={<SectionFallback />}>
           <Credentials />
+        </Suspense>
+        <Suspense fallback={<SectionFallback />}>
           <Contact />
         </Suspense>
       </main>
     </PageTransition>
   );
-});
+}
+);

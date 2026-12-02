@@ -115,6 +115,9 @@ export function SkillsSphereCanvas() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const [webgl] = useState<boolean>(detectWebGL);
+  const [lite] = useState<boolean>(
+    () => typeof document !== 'undefined' && document.documentElement.classList.contains('perf-lite'),
+  );
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -137,7 +140,7 @@ export function SkillsSphereCanvas() {
       {webgl ? (
         <Canvas
           camera={{ fov: CAMERA_FOV, position: [0, 0, CAMERA_Z] }}
-          dpr={[1, 1.75]}
+          dpr={[1, lite ? 1.25 : 1.75]}
           frameloop={animate && inView ? 'always' : 'demand'}
           gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         >

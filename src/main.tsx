@@ -9,6 +9,10 @@ import './motion/motion.css';
 import './styles/layout.css';
 import './styles/heroType.css';
 import './styles/visibility.css';
+import { applyPerfTier, loadDisplayFontWeights } from './utils/perfTier';
+
+applyPerfTier();
+loadDisplayFontWeights();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('The portfolio root element is missing.');

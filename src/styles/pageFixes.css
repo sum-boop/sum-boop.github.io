@@ -136,3 +136,25 @@ html #root .footprint-readouts {
     animation-range: 0 55vh;
   }
 }
+
+/* ------------------------------------------------------------------------------------------------
+   6. Low-power tier. utils/perfTier.ts sets html.perf-lite on touch screens, <= 4 cores, <= 4 GB memory or
+   Save-Data. These effects are the expensive ones (full-page blend, full-screen overlays, backdrop blur on
+   many cards, blended layers that spin forever); everything else looks the same.
+   ------------------------------------------------------------------------------------------------ */
+html.perf-lite .circular-badge,
+html.perf-lite .hero-noise-grain,
+html.perf-lite .hero-curtain-grain {
+  display: none;
+}
+
+html.perf-lite #root :is(.skill-cell-5lab, .side-rail-list),
+html.perf-lite .palette-backdrop,
+html.perf-lite .mobile-nav-backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html.perf-lite .orb-iris-streak {
+  animation: none;
+}

@@ -1,6 +1,5 @@
-/* Newsreader italic 600/700 so the serif accent words can match the weight of the sans headings
-   (index.html only requests italic 400/500). Vite hoists this @import to the top of the bundle. */
-@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,600;1,6..72,700&display=swap');
+/* Newsreader italic 600/700 (loaded without blocking render by utils/perfTier.ts) let the serif accent
+   words match the weight of the sans headings; index.html only requests italic 400/500. */
 
 /* Hero typography: stronger hierarchy between the headline, its serif-italic accent and the role line. */
 
