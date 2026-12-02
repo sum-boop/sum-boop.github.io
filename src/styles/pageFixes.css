@@ -158,3 +158,21 @@ html.perf-lite .mobile-nav-backdrop {
 html.perf-lite .orb-iris-streak {
   animation: none;
 }
+
+/* ------------------------------------------------------------------------------------------------
+   7. Right-edge floating controls. The section rail (centred) and the back-to-top button (bottom) share the
+   right edge: line them up on the same offset, and drop the rail on short windows where the two would collide.
+   ------------------------------------------------------------------------------------------------ */
+html #root .side-section-rail {
+  right: max(1rem, env(safe-area-inset-right));
+}
+
+html .back-to-top {
+  right: max(1rem, env(safe-area-inset-right));
+}
+
+@media (max-height: 560px) {
+  html #root .side-section-rail {
+    display: none;
+  }
+}

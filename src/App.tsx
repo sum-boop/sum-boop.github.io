@@ -184,7 +184,7 @@ function AppContent() {
   }, [handleCopyEmail]);
 
   const galleryImage = activeDeployment?.gallery[galleryIndex] ?? activeDeployment?.image ?? '';
-  const fallbackAsset = assetPath('assets/sumit-monitoring-station.jpg');
+  const fallbackAsset = assetPath('assets/monitoring-wall.svg');
 
   return (
     <>
