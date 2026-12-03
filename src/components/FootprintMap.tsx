@@ -166,7 +166,7 @@ export const FootprintMap = memo(function FootprintMap({ theme }: FootprintMapPr
                 x="630"
                 y="196"
               >
-                NH-48 FREIGHT ROUTE
+                NCR FREIGHT ROUTE
               </text>
             </svg>
             <div className="corridor-radar-sweep" />

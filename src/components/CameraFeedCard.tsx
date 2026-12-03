@@ -22,7 +22,7 @@ export const CameraFeedCard = memo(function CameraFeedCard({
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [hardFailed, setHardFailed] = useState(false);
 
-  const fallback = assetPath('assets/sumit-monitoring-station.jpg');
+  const fallback = assetPath('assets/monitoring-wall.svg');
   const imgSrc = failedSrc === deployment.cardImage ? fallback : deployment.cardImage;
 
   const handleImageError = () => {

@@ -126,14 +126,14 @@ export function About() {
           <ChoreoReveal className="identity-panel" direction="up">
             {!imageFailed ? (
               <img
-                alt="Illustrative reference image of a CCTV monitoring station; not a personal photograph"
+                alt="Illustration of a CCTV video wall with nine logistics-hub camera feeds; not a personal photograph"
                 className="identity-image"
                 decoding="async"
                 height="900"
                 loading="lazy"
                 onError={() => setImageFailed(true)}
                 referrerPolicy="no-referrer"
-                src={assetPath('assets/sumit-monitoring-station.jpg')}
+                src={assetPath('assets/monitoring-wall.svg')}
                 width="700"
               />
             ) : null}
